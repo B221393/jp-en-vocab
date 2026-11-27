@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="3万件の日英対訳を頻度別に検索し，日英両方向で復習できます．">
+  <meta name="description" content="3万件の日英対訳を難易度別に検索し，日英両方向で復習できます．">
   <title>日英語彙帳</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.mjs"></script>
@@ -13,22 +13,29 @@
     <div class="wrap">
       <p class="languages"><span>日本語</span><span lang="en">English</span></p>
       <h1>日英語彙帳</h1>
-      <p>3万件の日英対訳を検索し，頻度を目安に復習する．</p>
+      <p>3万件の日英対訳を，初級・中級・上級から選んで学ぶ．</p>
     </div>
   </header>
   <main class="wrap">
     <section class="controls" aria-label="語彙の条件">
       <div>
-        <label for="direction">学習方向と頻度の基準</label>
+        <label for="direction">出題言語</label>
         <select id="direction" disabled>
           <option value="0">日本語 → 英語</option>
           <option value="1">英語 → 日本語</option>
         </select>
       </div>
-      <div>
-        <label for="level">頻度の区分</label>
-        <select id="level" disabled><option value="all">すべて</option></select>
-      </div>
+      <fieldset id="levels" aria-describedby="level-note" disabled>
+        <legend>難易度を選ぶ</legend>
+        <div class="level-options">
+          <label class="level-option"><input type="radio" name="difficulty" value="0" checked><span>初級<small id="count-0"></small></span></label>
+          <label class="level-option"><input type="radio" name="difficulty" value="1"><span>中級<small id="count-1"></small></span></label>
+          <label class="level-option"><input type="radio" name="difficulty" value="2"><span>上級<small id="count-2"></small></span></label>
+          <label class="level-option"><input type="radio" name="difficulty" value="3"><span>未分類<small id="count-3"></small></span></label>
+          <label class="level-option"><input type="radio" name="difficulty" value="all"><span>すべて<small id="count-all"></small></span></label>
+        </div>
+        <p id="level-note"></p>
+      </fieldset>
     </section>
     <div class="workspace">
       <section class="panel" aria-labelledby="lookup-title">
@@ -66,7 +73,7 @@
     </div>
   </main>
   <footer class="wrap">
-    頻度は出題語の出現頻度の目安です．履歴はこのブラウザに保存されます．
+    履歴はこのブラウザに保存されます．
     <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/DATA.md">出典と分類方法</a>
     <a href="https://www.edrdg.org/edrdg/licence.html">JMdict © EDRDG</a>
   </footer>

@@ -1,5 +1,28 @@
 const DAY = 86_400_000
 const INTERVALS = [1, 3, 7, 14, 30]
+export const DIFFICULTIES = ['初級', '中級', '上級', '未分類']
+const CEFR_DIFFICULTY = { A1: 0, A2: 0, B1: 1, B2: 2 }
+
+function estimateDifficulty(score) {
+  if (score === null) return 3
+  if (score >= 5) return 0
+  if (score >= 4) return 1
+  return 2
+}
+
+export function classifyCards(cards, cefrById) {
+  return cards.map(card => {
+    const cefr = cefrById[card.id]
+    const [ja, en] = card.scores.map(estimateDifficulty)
+    return { ...card, cefr, levels: [ja, CEFR_DIFFICULTY[cefr] ?? en] }
+  })
+}
+
+export function countDifficulties(cards, side) {
+  const counts = DIFFICULTIES.map(() => 0)
+  for (const card of cards) counts[card.levels[side]]++
+  return counts
+}
 
 export function normalize(text) {
   return text.normalize('NFKC').toLowerCase().trim().replace(/[ァ-ヶ]/g,

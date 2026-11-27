@@ -3,3 +3,5 @@ __pycache__/
 node_modules/
 *.tgz
 vocab.new.json
+cefr-j.zip
+cefr-j-matches.new.json

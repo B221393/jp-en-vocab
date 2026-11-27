@@ -1,8 +1,8 @@
-import { indexCards, nextReview, reviewQueue, search } from './study.mjs'
+import { classifyCards, countDifficulties, DIFFICULTIES, indexCards, nextReview, reviewQueue, search } from './study.mjs'
 
 const byId = id => document.getElementById(id)
 const direction = byId('direction')
-const level = byId('level')
+const levels = byId('levels')
 const query = byId('query')
 const list = byId('results')
 const more = byId('more')
@@ -10,15 +10,22 @@ const start = byId('start')
 const reveal = byId('reveal')
 const STORAGE_KEY = 'jp-en-vocab-progress-v1'
 const PAGE = 12
-let data, indexed, matches, shown, session
+let cards, indexed, matches, shown, session
 let progress = [{}, {}]
 
 function side() { return Number(direction.value) }
-function levelName(card) { return data.labels[card.levels[side()]] }
+function selectedLevel() { return levels.querySelector(':checked').value }
+
+function levelName(card) {
+  const index = card.levels[side()]
+  const label = DIFFICULTIES[index]
+  if (side() === 1 && card.cefr) return `${label} · CEFR-J ${card.cefr}`
+  return index === 3 ? label : `${label} · 頻度目安`
+}
 
 function showResults(reset = true) {
   if (reset) {
-    matches = search(indexed, query.value, side(), level.value)
+    matches = search(indexed, query.value, side(), selectedLevel())
     shown = 0
     list.replaceChildren()
   }
@@ -43,18 +50,21 @@ function showResults(reset = true) {
 }
 
 function refreshLevels() {
-  const selected = level.value
-  level.replaceChildren(new Option(`すべて（${data.cards.length.toLocaleString('ja')}件）`, 'all'))
-  for (const [index, label] of data.labels.entries()) {
-    level.add(new Option(`${label}（${data.counts[side()][index].toLocaleString('ja')}件）`, index))
+  for (const [index, count] of countDifficulties(cards, side()).entries()) {
+    byId(`count-${index}`).textContent = `${count.toLocaleString('ja')}件`
   }
-  level.value = selected
+  byId('count-all').textContent = `${cards.length.toLocaleString('ja')}件`
+  byId('level-note').textContent = side() === 0
+    ? '日本語は見出し語の頻度を難易度の目安にしています．'
+    : '英語は出題語に一致するCEFR-Jを優先し，残りは頻度を目安にしています．'
 }
 
 function resetReview() {
   session = null
   byId('card').hidden = true
   start.hidden = false
+  const selected = selectedLevel()
+  start.textContent = selected === 'all' ? '全難易度から復習' : `${DIFFICULTIES[selected]}を復習`
   byId('review-status').textContent = '答えを見て，思い出せたかを記録します．'
 }
 
@@ -115,7 +125,7 @@ function rate(remembered) {
 
 byId('lookup').addEventListener('submit', event => {
   event.preventDefault()
-  if (data) showResults()
+  if (cards) showResults()
 })
 more.addEventListener('click', () => showResults(false))
 direction.addEventListener('change', () => {
@@ -123,14 +133,14 @@ direction.addEventListener('change', () => {
   showResults()
   resetReview()
 })
-level.addEventListener('change', () => {
+levels.addEventListener('change', () => {
   showResults()
   resetReview()
 })
 start.addEventListener('click', () => {
   const current = side()
   session = {
-    cards: reviewQueue(data.cards, progress[current], current, level.value, Date.now()),
+    cards: reviewQueue(cards, progress[current], current, selectedLevel(), Date.now()),
     side: current,
     index: 0,
   }
@@ -150,14 +160,17 @@ try {
 }
 
 try {
-  const response = await fetch(new URL('vocab.json', import.meta.url))
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const dictionary = await response.json()
-  indexed = indexCards(dictionary.cards)
-  data = dictionary
+  const [dictionary, cefrMatches] = await Promise.all(['vocab.json', 'cefr-j-matches.json'].map(async name => {
+    const response = await fetch(new URL(name, import.meta.url))
+    if (!response.ok) throw new Error(`HTTP ${response.status} for ${name}`)
+    return response.json()
+  }))
+  cards = classifyCards(dictionary.cards, cefrMatches.levelsByEntryId)
+  indexed = indexCards(cards)
   refreshLevels()
   showResults()
-  for (const control of [direction, level, query, byId('search'), start]) control.disabled = false
+  resetReview()
+  for (const control of [direction, levels, query, byId('search'), start]) control.disabled = false
 } catch (error) {
   console.error(error)
   byId('results-status').textContent = '辞書を読み込めませんでした．ページを再読み込みしてください．'

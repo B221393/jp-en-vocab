@@ -24,7 +24,34 @@ h1, h2, p { margin-block: 0 .7rem; }
 h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.2; letter-spacing: .035em; }
 h2 { font-size: 1.32rem; }
 .controls, .workspace { display: grid; gap: 1rem; }
-.controls { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 1.35rem; }
+.controls { padding-block: 1.25rem; }
+#direction { width: min(100%, 18rem); }
+#levels { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+#levels legend { font-weight: 750; padding: 0; margin-block-end: .45rem; }
+.level-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.2rem, 100%), 1fr)); gap: .55rem; }
+.level-option {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  margin: 0;
+  padding: .55rem .7rem;
+  background: white;
+  border: 2px solid var(--line);
+  border-radius: .45rem;
+  cursor: pointer;
+}
+.level-option:has(:checked) { border-color: var(--accent); background: #e9f4ed; }
+.level-option input {
+  accent-color: var(--accent);
+  inline-size: 1rem;
+  block-size: 1rem;
+  min-block-size: 0;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 1rem;
+}
+.level-option small { display: block; font-weight: 500; }
+#level-note { margin-block: .5rem 0; color: var(--muted); font-size: .9rem; }
 .workspace { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
 .panel { background: white; border: 1px solid var(--line); padding: clamp(1rem, 3vw, 1.65rem); border-radius: .65rem; overflow-wrap: anywhere; }
 .practice { border-top: 4px solid var(--accent); }
@@ -50,5 +77,5 @@ small { color: var(--muted); }
 footer.wrap { padding-block: 1.3rem 2rem; color: var(--muted); font-size: .9rem; }
 footer a { color: var(--accent); margin-inline: .45rem; }
 @media (max-width: 45rem) {
-  .workspace, .controls { grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: 1fr; }
 }
