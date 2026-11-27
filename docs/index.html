@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="3万件の日英対訳を頻度別に検索し，日英両方向で復習できます．">
+  <title>日英語彙帳</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="languages"><span>日本語</span><span lang="en">English</span></p>
+      <h1>日英語彙帳</h1>
+      <p>3万件の日英対訳を検索し，頻度を目安に復習する．</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="controls" aria-label="語彙の条件">
+      <div>
+        <label for="direction">学習方向と頻度の基準</label>
+        <select id="direction" disabled>
+          <option value="0">日本語 → 英語</option>
+          <option value="1">英語 → 日本語</option>
+        </select>
+      </div>
+      <div>
+        <label for="level">頻度の区分</label>
+        <select id="level" disabled><option value="all">すべて</option></select>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="lookup-title">
+        <h2 id="lookup-title">語彙を探す</h2>
+        <form id="lookup">
+          <label for="query">見出し語・読み・英訳</label>
+          <div class="search-row">
+            <input id="query" type="search" placeholder="食べる，たべる，eat" disabled>
+            <button type="submit" id="search" disabled>検索</button>
+          </div>
+        </form>
+        <p id="results-status" role="status">辞書を読み込み中です．</p>
+        <ol id="results"></ol>
+        <button type="button" class="outline" id="more" hidden>さらに表示</button>
+      </section>
+      <section class="panel practice" aria-labelledby="practice-title">
+        <h2 id="practice-title">10枚ずつ復習</h2>
+        <p id="review-status" role="status">答えを見て，思い出せたかを記録します．</p>
+        <button type="button" id="start" disabled>復習を始める</button>
+        <p id="storage-status" role="status" hidden>このブラウザでは復習履歴を保存できません．</p>
+        <div id="card" hidden>
+          <p id="prompt"></p>
+          <button type="button" id="reveal">答えを見る</button>
+          <div id="answer" hidden>
+            <strong id="answer-title"></strong>
+            <p id="answer-reading"></p>
+            <ul id="answer-senses"></ul>
+          </div>
+          <div id="ratings" hidden>
+            <button type="button" class="outline" id="again">もう一度</button>
+            <button type="button" id="remember">思い出せた</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    頻度は出題語の出現頻度の目安です．履歴はこのブラウザに保存されます．
+    <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/DATA.md">出典と分類方法</a>
+    <a href="https://www.edrdg.org/edrdg/licence.html">JMdict © EDRDG</a>
+  </footer>
+</body>
+</html>

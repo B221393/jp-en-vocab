@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { indexCards, nextReview, reviewQueue, search } from '../docs/study.mjs'
+
+const data = JSON.parse(readFileSync(new URL('../docs/vocab.json', import.meta.url)))
+const cards = data.cards
+const index = indexCards(cards)
+
+test('30,000 unique entries with complete directional frequency counts', () => {
+  assert.equal(cards.length, 30_000)
+  assert.equal(new Set(cards.map(card => card.id)).size, 30_000)
+  for (const side of [0, 1]) {
+    const counts = data.labels.map(() => 0)
+    for (const card of cards) {
+      assert.ok(card.ja && card.kana && card.en && card.senses.flat().includes(card.en))
+      counts[card.levels[side]]++
+    }
+    assert.deepEqual(counts, data.counts[side])
+  }
+})
+
+test('search prioritizes exact matches and respects the selected frequency axis', () => {
+  assert.equal(search(index, '食べる', 0, 'all')[0].ja, '食べる')
+  assert.equal(search(index, 'タベル', 0, 'all')[0].ja, '食べる')
+  assert.equal(search(index, 'ＥＡＴ', 1, 'all')[0].ja, '食べる')
+  const hits = search(index, 'eat', 1, '0')
+  assert.ok(hits.length > 0)
+  assert.ok(hits.every(card => card.levels[1] === 0))
+})
+
+test('review chooses due cards first and keeps the other language scale independent', () => {
+  const pair = [
+    { id: 1, levels: [0, 2], scores: [5, 3] },
+    { id: 2, levels: [0, 1], scores: [5, 4] },
+    { id: 3, levels: [1, 0], scores: [4, 5] },
+  ]
+  const now = 1_000_000
+  const records = { 2: nextReview(null, false, 0), 3: nextReview(null, true, now) }
+  assert.deepEqual(reviewQueue(pair, records, 0, 'all', now).map(card => card.id), [2, 1])
+  assert.deepEqual(reviewQueue(pair, {}, 1, '0', now).map(card => card.id), [3])
+  assert.equal(nextReview({ step: 5 }, true, now).due, now + 30 * 86_400_000)
+  assert.equal(nextReview({ step: 3 }, false, now).step, 0)
+})
