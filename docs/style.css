@@ -25,7 +25,8 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.2; letter-spacing: .035
 h2 { font-size: 1.32rem; }
 .controls, .workspace { display: grid; gap: 1rem; }
 .controls { padding-block: 1.25rem; }
-#direction { width: min(100%, 18rem); }
+.deck-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 18rem)); gap: .75rem; }
+.deck-controls select { min-block-size: 3rem; }
 #levels { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 #levels legend { font-weight: 750; padding: 0; margin-block-end: .45rem; }
 .level-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.2rem, 100%), 1fr)); gap: .55rem; }
@@ -78,4 +79,7 @@ footer.wrap { padding-block: 1.3rem 2rem; color: var(--muted); font-size: .9rem;
 footer a { color: var(--accent); margin-inline: .45rem; }
 @media (max-width: 45rem) {
   .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 28rem) {
+  .deck-controls { grid-template-columns: 1fr; }
 }

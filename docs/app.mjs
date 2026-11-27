@@ -1,6 +1,7 @@
-import { classifyCards, countDifficulties, DIFFICULTIES, indexCards, nextReview, reviewQueue, search } from './study.mjs'
+import { classifyCards, countDifficulties, DIFFICULTIES, indexCards, nextReview, reviewKey, reviewQueue, search } from './study.mjs'
 
 const byId = id => document.getElementById(id)
+const genre = byId('genre')
 const direction = byId('direction')
 const levels = byId('levels')
 const query = byId('query')
@@ -10,6 +11,8 @@ const start = byId('start')
 const reveal = byId('reveal')
 const STORAGE_KEY = 'jp-en-vocab-progress-v1'
 const PAGE = 12
+const deckRequests = new Map()
+let loadVersion = 0
 let cards, indexed, matches, shown, session
 let progress = [{}, {}]
 
@@ -57,6 +60,58 @@ function refreshLevels() {
   byId('level-note').textContent = side() === 0
     ? '日本語は見出し語の頻度を難易度の目安にしています．'
     : '英語は出題語に一致するCEFR-Jを優先し，残りは頻度を目安にしています．'
+}
+
+async function fetchJson(name) {
+  const response = await fetch(new URL(name, import.meta.url))
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${name}`)
+  return response.json()
+}
+
+async function loadDeck(name) {
+  if (name === 'general') {
+    const [dictionary, levels] = await Promise.all([
+      fetchJson('vocab.json'), fetchJson('cefr-j-matches.json'),
+    ])
+    return classifyCards(dictionary.cards, levels.levelsByEntryId)
+  }
+  const deck = await fetchJson(`genres/${name}.json`)
+  return classifyCards(deck.cards.map(card => ({ ...card, reviewKey: `${name}:${card.id}` })))
+}
+
+async function activateGenre() {
+  const name = genre.value
+  const request = ++loadVersion
+  const controls = [direction, levels, query, byId('search'), start]
+  for (const control of controls) control.disabled = true
+  cards = undefined
+  resetReview()
+  list.replaceChildren()
+  more.hidden = true
+  for (const key of [0, 1, 2, 3, 'all']) byId(`count-${key}`).textContent = ''
+  byId('level-note').textContent = ''
+  byId('results-status').textContent = '辞書を読み込み中です．'
+
+  if (!deckRequests.has(name)) {
+    deckRequests.set(name, loadDeck(name).catch(error => {
+      deckRequests.delete(name)
+      throw error
+    }))
+  }
+  try {
+    const next = await deckRequests.get(name)
+    if (request !== loadVersion) return
+    cards = next
+    indexed = indexCards(cards)
+    query.placeholder = name === 'it' ? 'API，クラウド，server' : '見出し語・読み・英訳'
+    refreshLevels()
+    showResults()
+    for (const control of controls) control.disabled = false
+  } catch (error) {
+    if (request !== loadVersion) return
+    console.error(error)
+    byId('results-status').textContent = 'このジャンルを読み込めませんでした．別のジャンルを選ぶか，再読み込みしてください．'
+  }
 }
 
 function resetReview() {
@@ -111,7 +166,7 @@ function showAnswer() {
 
 function rate(remembered) {
   if (!session || byId('ratings').hidden) return
-  const { id } = session.cards[session.index]
+  const id = reviewKey(session.cards[session.index])
   const records = progress[session.side]
   records[id] = nextReview(records[id], remembered, Date.now())
   try {
@@ -128,12 +183,25 @@ byId('lookup').addEventListener('submit', event => {
   if (cards) showResults()
 })
 more.addEventListener('click', () => showResults(false))
+function updateFilterUrl() {
+  const url = new URL(location.href)
+  if (genre.value === 'general') url.searchParams.delete('genre')
+  else url.searchParams.set('genre', genre.value)
+  if (selectedLevel() === '0') url.searchParams.delete('level')
+  else url.searchParams.set('level', selectedLevel())
+  history.replaceState(null, '', url)
+}
+genre.addEventListener('change', () => {
+  updateFilterUrl()
+  void activateGenre()
+})
 direction.addEventListener('change', () => {
   refreshLevels()
   showResults()
   resetReview()
 })
 levels.addEventListener('change', () => {
+  updateFilterUrl()
   showResults()
   resetReview()
 })
@@ -159,19 +227,13 @@ try {
   byId('storage-status').hidden = false
 }
 
-try {
-  const [dictionary, cefrMatches] = await Promise.all(['vocab.json', 'cefr-j-matches.json'].map(async name => {
-    const response = await fetch(new URL(name, import.meta.url))
-    if (!response.ok) throw new Error(`HTTP ${response.status} for ${name}`)
-    return response.json()
-  }))
-  cards = classifyCards(dictionary.cards, cefrMatches.levelsByEntryId)
-  indexed = indexCards(cards)
-  refreshLevels()
-  showResults()
-  resetReview()
-  for (const control of [direction, levels, query, byId('search'), start]) control.disabled = false
-} catch (error) {
-  console.error(error)
-  byId('results-status').textContent = '辞書を読み込めませんでした．ページを再読み込みしてください．'
+const filters = new URLSearchParams(location.search)
+const initialGenre = filters.get('genre')
+if (Array.from(genre.options).some(option => option.value === initialGenre)) {
+  genre.value = initialGenre
 }
+const initialLevel = filters.get('level')
+for (const option of levels.querySelectorAll('input[name="difficulty"]')) {
+  if (option.value === initialLevel) option.checked = true
+}
+void activateGenre()

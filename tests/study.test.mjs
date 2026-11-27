@@ -56,3 +56,32 @@ test('difficulty follows CEFR-J when matched, otherwise uses frequency', () => {
   const [fallback] = classifyCards([{ id: -1, scores: [2.4, null] }], {})
   assert.deepEqual(fallback.levels, [2, 3])
 })
+
+test('genre decks contain unique entries and English prompts from the selected meanings', () => {
+  const sizes = { it: 11_030, science: 3413, medical: 3816, business: 695, law: 930 }
+  for (const [genre, expected] of Object.entries(sizes)) {
+    const deck = JSON.parse(readFileSync(new URL(`../docs/genres/${genre}.json`, import.meta.url)))
+    assert.equal(deck.cards.length, expected, genre)
+    assert.equal(new Set(deck.cards.map(card => card.id)).size, expected, genre)
+    assert.ok(deck.cards.every(card => card.senses.flat().includes(card.en)), genre)
+  }
+  const it = JSON.parse(readFileSync(new URL('../docs/genres/it.json', import.meta.url))).cards
+  const api = search(indexCards(it), 'API', 1, 'all').find(card => card.ja === 'ＡＰＩ')
+  assert.ok(api)
+  const saas = it.find(card => card.en === 'SaaS')
+  assert.ok(saas)
+  assert.ok(!cards.some(card => card.id === saas.id))
+  const soft = it.find(card => card.id === 1075500)
+  assert.deepEqual(soft.senses, [['software']])
+  assert.ok(cards.find(card => card.id === soft.id).senses.flat().includes('soft serve ice cream'))
+})
+
+test('a completed general card is still new in a genre deck with different meanings', () => {
+  const [card] = classifyCards([
+    { id: 1, reviewKey: 'it:1', scores: [2, 3], cefr: 'A2' },
+  ])
+  const now = 1_000_000
+  const future = nextReview(null, true, now)
+  assert.deepEqual(reviewQueue([card], { 1: future }, 1, '0', now), [card])
+  assert.deepEqual(reviewQueue([card], { 'it:1': future }, 1, '0', now), [])
+})

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="3万件の日英対訳を難易度別に検索し，日英両方向で復習できます．">
+  <meta name="description" content="日英対訳をITなどの分野・難易度で絞り込み，日英両方向で復習できます．">
   <title>日英語彙帳</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.mjs"></script>
@@ -13,17 +13,30 @@
     <div class="wrap">
       <p class="languages"><span>日本語</span><span lang="en">English</span></p>
       <h1>日英語彙帳</h1>
-      <p>3万件の日英対訳を，初級・中級・上級から選んで学ぶ．</p>
+      <p>ITなどの専門用語を，初級・中級・上級から選んで学ぶ．</p>
     </div>
   </header>
   <main class="wrap">
-    <section class="controls" aria-label="語彙の条件">
-      <div>
-        <label for="direction">出題言語</label>
-        <select id="direction" disabled>
-          <option value="0">日本語 → 英語</option>
-          <option value="1">英語 → 日本語</option>
-        </select>
+    <search class="controls" aria-label="語彙の条件">
+      <div class="deck-controls">
+        <div>
+          <label for="genre">ジャンル</label>
+          <select id="genre" name="genre">
+            <option value="general">総合（30,000件）</option>
+            <option value="it">IT・通信</option>
+            <option value="science">理工</option>
+            <option value="medical">医療</option>
+            <option value="business">ビジネス・経済</option>
+            <option value="law">法律</option>
+          </select>
+        </div>
+        <div>
+          <label for="direction">出題言語</label>
+          <select id="direction" name="direction" disabled>
+            <option value="0">日本語 → 英語</option>
+            <option value="1">英語 → 日本語</option>
+          </select>
+        </div>
       </div>
       <fieldset id="levels" aria-describedby="level-note" disabled>
         <legend>難易度を選ぶ</legend>
@@ -36,14 +49,14 @@
         </div>
         <p id="level-note"></p>
       </fieldset>
-    </section>
+    </search>
     <div class="workspace">
       <section class="panel" aria-labelledby="lookup-title">
         <h2 id="lookup-title">語彙を探す</h2>
         <form id="lookup">
           <label for="query">見出し語・読み・英訳</label>
           <div class="search-row">
-            <input id="query" type="search" placeholder="食べる，たべる，eat" disabled>
+            <input id="query" name="q" type="search" placeholder="食べる，たべる，eat" spellcheck="false" autocapitalize="none" disabled>
             <button type="submit" id="search" disabled>検索</button>
           </div>
         </form>

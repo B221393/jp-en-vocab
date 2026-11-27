@@ -1,8 +1,20 @@
 # データと分類方法
 
-30,000件はJMdict項目IDの件数です．同じ表記の別義は別項目になり得ます．英語側には同じ英訳を持つ項目と複数語の英訳があります．
+総合30,000件はJMdict項目IDの件数です．同じ表記の別義は別項目になり得ます．英語側には同じ英訳を持つ項目と複数語の英訳があります．
 
-## 学習画面の難易度
+## 専門ジャンル
+
+| ジャンル | 項目数 | JMdictの分野タグ |
+| --- | ---: | --- |
+| IT・通信 | 11,030 | `comp`，`internet`，`telec` |
+| 理工 | 3,413 | `math`，`physics`，`chem`，`elec`，`electr`，`engr` |
+| 医療 | 3,816 | `med`，`anat`，`dent`，`pharm`，`physiol` |
+| ビジネス・経済 | 695 | `bus`，`econ`，`finc` |
+| 法律 | 930 | `law` |
+
+専門ジャンルはJMdict全体から，対象の分野タグが付いた語義だけを抽出しました．総合にない項目も含み，同じ項目が複数のジャンルに入る場合があります．英語出題文と難易度は抽出した語義を基に再計算しました．難易度は出題語の目安であり，ITなどの専門知識を測る区分ではありません．
+
+## 総合の難易度
 
 | 難易度 | 日本語から出題 | 英語から出題 |
 | --- | ---: | ---: |
@@ -26,6 +38,7 @@ CEFR-Jで級が定まらない英語と日本語は，頻度値5以上を初級�
 - 配布元は2026年11月23日のJMdictを変換した [jmdict-simplified 3.6.2+20261123231529](https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261123231529) の `jmdict-eng` です．
 - 頻度の出典はRobyn Speerおよび共同開発者の [wordfreq 3.1.1](https://pypi.org/project/wordfreq/3.1.1/) です．OpenSubtitlesと，Marc Brysbaertらによる無償公開の [SUBTLEX頻度表](https://crr.ugent.be/programs-data/subtitle-frequencies) を含む頻度推定を参照しました．[wordfreqの出典一覧](https://github.com/rspeer/wordfreq/blob/b2e1f68ac85626084e491902adf75dbfe0f4c08d/README.md#citations-to-work-that-wordfreq-is-built-on)
 - `vocab.json` は見出し語・語義の抽出と頻度区分の追加を行った派生データです．[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) で提供します．
+- `genres/*.json` は同じ辞書から分野タグ付きの語義を抽出し，頻度の目安を加えた派生データです．英語見出し語のCEFR-Jを照合し，一致した場合は照合結果も含めました．辞書データは [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) です．
 - `cefr-j-matches.json` は辞書項目IDとCEFR-J級の対応を収録したファイルです．The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from [the CEFR-J download page](https://www.cefr-j.org/download_eng.html) on 27/11/26.
 
 ## 再生成
@@ -37,6 +50,7 @@ python scripts/build_vocab.py jmdict.tgz vocab.new.json
 python -m pip install openpyxl==3.1.5
 curl -fL -o cefr-j.zip 'https://www.cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip'
 python scripts/build_cefr_matches.py cefr-j.zip vocab.new.json cefr-j-matches.new.json
+python scripts/build_genres.py jmdict.tgz cefr-j.zip genres.new
 ```
 
 入力のSHA-256は生成スクリプトが照合します．

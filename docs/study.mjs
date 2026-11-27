@@ -12,10 +12,14 @@ function estimateDifficulty(score) {
 
 export function classifyCards(cards, cefrById) {
   return cards.map(card => {
-    const cefr = cefrById[card.id]
+    const cefr = cefrById ? cefrById[card.id] : card.cefr
     const [ja, en] = card.scores.map(estimateDifficulty)
     return { ...card, cefr, levels: [ja, CEFR_DIFFICULTY[cefr] ?? en] }
   })
+}
+
+export function reviewKey(card) {
+  return card.reviewKey ?? card.id
 }
 
 export function countDifficulties(cards, side) {
@@ -62,11 +66,11 @@ export function reviewQueue(cards, records, side, level, now, size = 10) {
   const due = [], unseen = []
   for (const card of cards) {
     if (level !== 'all' && card.levels[side] !== Number(level)) continue
-    const record = records[card.id]
+    const record = records[reviewKey(card)]
     if (!record) unseen.push(card)
     else if (record.due <= now) due.push(card)
   }
-  due.sort((a, b) => records[a.id].due - records[b.id].due)
+  due.sort((a, b) => records[reviewKey(a)].due - records[reviewKey(b)].due)
   if (side === 1) unseen.sort((a, b) => (b.scores[1] ?? 0) - (a.scores[1] ?? 0))
   return due.concat(unseen).slice(0, size)
 }

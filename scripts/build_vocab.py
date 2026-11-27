@@ -39,7 +39,7 @@ def applies(items, text):
     return "*" in items or text in items
 
 
-def card_for(word, ja, en):
+def card_for(word, ja, en, fields=None):
     spellings = [form for form in word["kanji"] if not HISTORICAL.intersection(form["tags"])]
     if not spellings:
         spellings = word["kana"]
@@ -57,6 +57,7 @@ def card_for(word, ja, en):
                 if applies(sense["appliesToKanji"], form["text"])
                 and applies(sense["appliesToKana"], reading["text"])
                 and not HISTORICAL.intersection(sense["misc"])
+                and (fields is None or fields.intersection(sense["field"]))
             ]
             senses = [sense for sense in senses if sense]
             if senses:
@@ -98,6 +99,12 @@ def read_source(path):
     return dictionary["words"]
 
 
+def rank_cards(ranked):
+    # Keep JMdict's commonly used headwords first; sort each group by Japanese frequency.
+    ranked.sort(key=lambda item: (not item[0], -(item[1]["scores"][0] or 0), item[1]["id"]))
+    return [card for _, card in ranked]
+
+
 def build(source):
     ja = get_frequency_dict("ja", wordlist="large")
     en = get_frequency_dict("en", wordlist="large")
@@ -107,9 +114,7 @@ def build(source):
         if result:
             ranked.append(result)
 
-    # Keep JMdict's commonly used headwords first; sort each group by Japanese frequency.
-    ranked.sort(key=lambda item: (not item[0], -(item[1]["scores"][0] or 0), item[1]["id"]))
-    cards = [card for _, card in ranked[:LIMIT]]
+    cards = rank_cards(ranked)[:LIMIT]
     if len(cards) != LIMIT or len({card["id"] for card in cards}) != LIMIT:
         raise ValueError("Expected exactly 30,000 distinct JMdict entry IDs")
     return {

@@ -14,13 +14,17 @@ from openpyxl import load_workbook
 SOURCE_URL = "https://www.cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip"
 SOURCE_HASH = "c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a"
 LEVELS = ("A1", "A2", "B1", "B2")
+CITATION = (
+    "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of "
+    "Foreign Studies. Retrieved from https://www.cefr-j.org/download_eng.html on 27/11/26."
+)
 
 
 def normalize(text):
     return unicodedata.normalize("NFKC", text).strip().casefold()
 
 
-def build(source, vocab):
+def read_levels(source):
     source_bytes = source.read_bytes()
     if hashlib.sha256(source_bytes).hexdigest() != SOURCE_HASH:
         raise ValueError("Unexpected CEFR-J 1.6 SHA-256")
@@ -38,22 +42,28 @@ def build(source, vocab):
                 levels_by_term[normalize(headword)].add(level)
     finally:
         workbook.close()
+    return levels_by_term
 
+
+def match_level(text, levels_by_term):
+    prompt = normalize(text)
+    levels = levels_by_term.get(prompt)
+    if not levels:
+        levels = levels_by_term.get(prompt.removeprefix("to "), set())
+    return next(iter(levels)) if len(levels) == 1 else None
+
+
+def build(source, vocab):
+    levels_by_term = read_levels(source)
     matches = {}
     for card in json.loads(vocab.read_text(encoding="utf-8"))["cards"]:
-        prompt = normalize(card["en"])
-        levels = levels_by_term.get(prompt, set())
-        if not levels:
-            levels = levels_by_term.get(prompt.removeprefix("to "), set())
-        if len(levels) == 1:
-            matches[card["id"]] = next(iter(levels))
+        level = match_level(card["en"], levels_by_term)
+        if level:
+            matches[card["id"]] = level
     return {
         "source": SOURCE_URL,
         "sourceSha256": SOURCE_HASH,
-        "citation": (
-            "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of "
-            "Foreign Studies. Retrieved from https://www.cefr-j.org/download_eng.html on 27/11/26."
-        ),
+        "citation": CITATION,
         "levelsByEntryId": matches,
     }
 
