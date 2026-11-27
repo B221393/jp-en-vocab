@@ -58,7 +58,7 @@ test('difficulty follows CEFR-J when matched, otherwise uses frequency', () => {
 })
 
 test('genre decks contain unique entries and English prompts from the selected meanings', () => {
-  const sizes = { it: 11_030, science: 3413, medical: 3816, business: 695, law: 930 }
+  const sizes = { it: 11_030, science: 3413, medical: 3816, business: 695, law: 930, food: 1844, sports: 2199 }
   for (const [genre, expected] of Object.entries(sizes)) {
     const deck = JSON.parse(readFileSync(new URL(`../docs/genres/${genre}.json`, import.meta.url)))
     assert.equal(deck.cards.length, expected, genre)

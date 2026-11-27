@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ジャンルと難易度を選び，日本語と英語のペアを揃える語彙ゲーム．">
+  <title>ことばペア | 日英語彙帳</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="header-link" href="../">日英語彙帳へ</a>
+      <h1>ことばペア</h1>
+      <p>日本語を選び，対応する英語を選んで最大4組を揃えます．</p>
+    </div>
+  </header>
+  <main class="wrap game">
+    <form id="settings" class="game-settings" aria-label="ゲームの条件">
+      <div>
+        <label for="genre">ジャンル</label>
+        <select id="genre" name="genre" disabled></select>
+      </div>
+      <div>
+        <label for="level">難易度</label>
+        <select id="level" name="level" disabled></select>
+      </div>
+      <div>
+        <label for="language">難易度の基準</label>
+        <select id="language" name="language" disabled>
+          <option value="en">英語</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+      <button id="start" type="submit" disabled>ゲームを始める</button>
+    </form>
+    <p id="status" role="status">ジャンルを読み込み中です．</p>
+    <section id="round" class="pair-board" aria-label="日英のカード" hidden>
+      <div class="pair-column">
+        <h2>日本語</h2>
+        <div id="ja-cards" class="pair-cards"></div>
+      </div>
+      <div class="pair-column">
+        <h2 lang="en">English</h2>
+        <div id="en-cards" class="pair-cards"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    語彙データはJMdictを基にしています．
+    <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/API.md">語彙APIの使い方</a>
+    <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/DATA.md">データの出典</a>
+  </footer>
+</body>
+</html>

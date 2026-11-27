@@ -9,3 +9,4 @@ jobs:
         with:
           node-version: 24
       - run: node --test
+      - run: node scripts/build_public_api.mjs --check

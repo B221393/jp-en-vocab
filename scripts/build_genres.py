@@ -16,6 +16,8 @@ GENRES = {
     "medical": {"med", "anat", "dent", "pharm", "physiol"},
     "business": {"bus", "econ", "finc"},
     "law": {"law"},
+    "food": {"food"},
+    "sports": {"sports", "baseb", "sumo", "golf", "MA"},
 }
 
 

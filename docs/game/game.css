@@ -1,0 +1,36 @@
+.game { padding-block: 1.25rem .5rem; }
+.game-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .65rem;
+}
+.game-settings button, .game-settings select { min-block-size: 3rem; }
+#status { min-block-size: 2rem; margin-block: .9rem .55rem; }
+.pair-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.pair-column {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  min-inline-size: 0;
+  padding: clamp(.55rem, 2vw, 1rem);
+}
+.pair-column h2 { color: var(--muted); font-size: 1rem; margin-block-end: .5rem; }
+.pair-cards { display: grid; gap: .45rem; }
+.pair-card {
+  min-block-size: 3.25rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: #f8fbf8;
+  color: var(--ink);
+  border: 1px solid #829590;
+  padding: .42rem .64rem;
+}
+.pair-card[aria-pressed="true"] { background: #dceee6; border-color: #126057; border-width: 2px; }
+.pair-card[data-matched] { background: #e8f4ec; color: #28554a; border-color: #78a892; opacity: 1; }
+.pair-card:disabled:not([data-matched]) { opacity: .67; }
+.match-label { display: block; font-size: .77rem; font-weight: 550; }
+@media (max-width: 46rem) {
+  .game-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

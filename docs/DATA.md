@@ -6,6 +6,8 @@
 
 | ジャンル | 項目数 | JMdictの分野タグ |
 | --- | ---: | --- |
+| 食・料理 | 1,844 | `food` |
+| スポーツ | 2,199 | `sports`，`baseb`，`sumo`，`golf`，`MA` |
 | IT・通信 | 11,030 | `comp`，`internet`，`telec` |
 | 理工 | 3,413 | `math`，`physics`，`chem`，`elec`，`electr`，`engr` |
 | 医療 | 3,816 | `med`，`anat`，`dent`，`pharm`，`physiol` |
@@ -40,6 +42,7 @@ CEFR-Jで級が定まらない英語と日本語は，頻度値5以上を初級�
 - `vocab.json` は見出し語・語義の抽出と頻度区分の追加を行った派生データです．[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) で提供します．
 - `genres/*.json` は同じ辞書から分野タグ付きの語義を抽出し，頻度の目安を加えた派生データです．英語見出し語のCEFR-Jを照合し，一致した場合は照合結果も含めました．辞書データは [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) です．
 - `cefr-j-matches.json` は辞書項目IDとCEFR-J級の対応を収録したファイルです．The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from [the CEFR-J download page](https://www.cefr-j.org/download_eng.html) on 27/11/26.
+- `api/v1/` は上記の語彙をゲームで扱いやすい形式に変換した公開データです．リポジトリの収録語彙を更新した後，`node scripts/build_public_api.mjs` でAPIファイルを再生成します．[公開仕様と取得例](API.md)
 
 ## 再生成
 
