@@ -40,7 +40,7 @@ export function dailyRound(entries, selection, dayKey) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 2 ** 32
   }
-  const round = buildRound(entries, { ...selection, random })
+  const round = buildRound(entries, { ...selection, size: 4, random })
   return { japanese: round.japanese.slice(0, 1), english: round.english }
 }
 
@@ -48,7 +48,7 @@ export function reviewRound(entries, mistakes, selection) {
   const byId = new Map(entries.map(entry => [entry.id, entry]))
   const review = mistakes.map(item => byId.get(item.id)).filter(Boolean)
   const targets = buildRound(review, { ...selection, ordered: true })
-  if (!targets.japanese.length || targets.japanese.length === 4) return targets
+  if (!targets.japanese.length || targets.japanese.length === (selection.size ?? 4)) return targets
 
   const reviewed = new Set(targets.japanese.map(entry => entry.id))
   const pool = targets.japanese.concat(entries.filter(entry => !reviewed.has(entry.id)))

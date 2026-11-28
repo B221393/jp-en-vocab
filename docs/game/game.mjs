@@ -7,6 +7,7 @@ const mode = byId('mode')
 const genre = byId('genre')
 const level = byId('level')
 const language = byId('language')
+const count = byId('count')
 const start = byId('start')
 const status = byId('status')
 const board = byId('round')
@@ -215,7 +216,7 @@ form.addEventListener('submit', async event => {
   if (start.disabled) return
   const id = genre.value
   const configuration = { genre: id, mode: mode.value }
-  const selection = { level: level.value, language: language.value }
+  const selection = { level: level.value, language: language.value, size: Number(count.value) }
   for (const control of form.elements) control.disabled = true
   board.hidden = true
   status.textContent = '出題語を読み込み中です．'

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { buildRound } from '../docs/game/pairs.mjs'
 import {
   changeMistakes, dailyRound, listMistakes, localDay, newJournal, rememberDaily, reviewRound,
 } from '../docs/game/journal.mjs'
@@ -46,4 +47,25 @@ test('a single weak word has another answer option without adding a review targe
   assert.deepEqual(round.japanese, [word])
   assert.deepEqual(new Set(round.english), new Set([word, other]))
   assert.equal(reviewRound([word, other], [], selection).japanese.length, 0)
+})
+
+const many = Array.from({ length: 12 }, (_, index) => ({
+  id: index, ja: `語${index}`, en: `word${index}`, meanings: [[`word${index}`]],
+  difficulty: { ja: 'beginner', en: 'beginner' },
+}))
+
+test('a round asks for ten pairs while the daily word keeps four options', () => {
+  const ten = buildRound(many, { level: 'beginner', language: 'en', size: 10 })
+  assert.equal(ten.japanese.length, 10)
+  assert.equal(ten.english.length, 10)
+  assert.equal(buildRound(many, { level: 'beginner', language: 'en' }).japanese.length, 4)
+  const daily = dailyRound(many, { level: 'beginner', language: 'en', size: 10 }, '2026-11-28')
+  assert.equal(daily.japanese.length, 1)
+  assert.equal(daily.english.length, 4)
+})
+
+test('a review round keeps the review targets but offers ten options', () => {
+  const round = reviewRound(many, [{ id: 0 }], { level: 'beginner', language: 'en', size: 10 })
+  assert.deepEqual(round.japanese.map(entry => entry.id), [0])
+  assert.equal(round.english.length, 10)
 })

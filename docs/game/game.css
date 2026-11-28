@@ -1,7 +1,7 @@
 .game { padding-block: 1.25rem .5rem; }
 .game-settings {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   align-items: end;
   gap: .65rem;
 }
@@ -48,7 +48,7 @@
 @keyframes pair-match {
   45% { transform: scale(1.025); }
 }
-@media (max-width: 46rem) {
+@media (max-width: 60rem) {
   .game-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 28rem) {
