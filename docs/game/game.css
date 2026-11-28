@@ -1,7 +1,7 @@
 .game { padding-block: 1.25rem .5rem; }
 .game-settings {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
   align-items: end;
   gap: .65rem;
 }

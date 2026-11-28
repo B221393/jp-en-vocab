@@ -4,6 +4,7 @@ import { changeMistakes, dailyRound, JOURNAL_KEY, listMistakes, localDay, newJou
 const byId = id => document.getElementById(id)
 const form = byId('settings')
 const mode = byId('mode')
+const direction = byId('direction')
 const genre = byId('genre')
 const level = byId('level')
 const language = byId('language')
@@ -93,11 +94,24 @@ function updateStartLabel() {
   start.textContent = { daily: '今日の1語を出す', normal: '新しい問題を出す', weak: '苦手な語を出す' }[mode.value]
 }
 
+function sides() {
+  return direction.value === 'en-ja'
+    ? { prompt: 'en', answer: 'ja' }
+    : { prompt: 'ja', answer: 'en' }
+}
+
+function label(code) {
+  return code === 'ja' ? '日本語' : '英語'
+}
+
 function refreshSelection() {
+  const { prompt, answer } = sides()
   for (const [id, pair] of buttons) {
-    pair.ja?.setAttribute('aria-pressed', String(id === selected))
-    pair.en.disabled = matched.has(id)
-    delete pair.en.dataset.wrong
+    pair.ja?.setAttribute('aria-pressed', String(prompt === 'ja' && id === selected))
+    pair.en?.setAttribute('aria-pressed', String(prompt === 'en' && id === selected))
+    pair[answer].disabled = matched.has(id)
+    pair.ja?.removeAttribute('data-wrong')
+    pair.en?.removeAttribute('data-wrong')
   }
 }
 
@@ -111,22 +125,24 @@ function markMatched(button) {
   button.append(badge)
 }
 
-function chooseJapanese(id) {
+function choosePrompt(id) {
+  const { prompt, answer } = sides()
   selected = selected === id ? undefined : id
   refreshSelection()
   if (selected === undefined) {
-    status.textContent = '日本語を選んでください．'
+    status.textContent = `${label(prompt)}を選んでください．`
   } else {
-    status.textContent = `「${buttons.get(id).ja.textContent}」に対応する英語を選んでください．`
-    columns.en.querySelector('button:enabled')?.focus()
+    status.textContent = `「${buttons.get(id)[prompt].textContent}」に対応する${label(answer)}を選んでください．`
+    columns[answer].querySelector('button:enabled')?.focus()
   }
 }
 
-function chooseEnglish(id) {
+function chooseAnswer(id) {
+  const { prompt, answer } = sides()
   if (selected === undefined) {
     status.textContent = matched.size === pairs
       ? '全部そろいました．「新しい問題を出す」を押してください．'
-      : '先に日本語を選んでください．'
+      : `先に${label(prompt)}を選んでください．`
     return
   }
   attempts++
@@ -135,7 +151,7 @@ function chooseEnglish(id) {
     active.missed.add(selected)
     updateJournal(state => changeMistakes(state, active.genre, target, 1))
     refreshSelection()
-    const wrong = buttons.get(id).en
+    const wrong = buttons.get(id)[answer]
     wrong.dataset.wrong = ''
     if (motion.matches) {
       for (const animation of wrong.getAnimations?.() ?? []) animation.cancel()
@@ -144,7 +160,7 @@ function chooseEnglish(id) {
         { transform: 'translateX(3px)' }, { transform: 'translateX(0)' },
       ], { duration: 180 })
     }
-    status.textContent = '別のペアです．対応する英語をもう一度選んでください．'
+    status.textContent = `別のペアです．対応する${label(answer)}をもう一度選んでください．`
     return
   }
   matched.add(id)
@@ -164,10 +180,10 @@ function chooseEnglish(id) {
     }
     status.textContent = complete
       ? `全${pairs}組クリアしました．選んだ回数は${attempts}回です．`
-      : `${matched.size} / ${pairs}組一致しました．次の日本語を選んでください．`
+      : `${matched.size} / ${pairs}組一致しました．次の${label(prompt)}を選んでください．`
   }
   if (complete) start.focus()
-  else columns.ja.querySelector('button:enabled')?.focus()
+  else columns[prompt].querySelector('button:enabled')?.focus()
 }
 
 function showRound(round, configuration) {
@@ -188,17 +204,19 @@ function showRound(round, configuration) {
       button.textContent = entry[code]
       button.dataset.entry = entry.id
       button.addEventListener('click', () => {
-        if (code === 'ja') chooseJapanese(entry.id)
-        else chooseEnglish(entry.id)
+        if (code === sides().prompt) choosePrompt(entry.id)
+        else chooseAnswer(entry.id)
       })
       buttons.get(entry.id)[code] = button
       columns[code].append(button)
     }
   }
+  const { prompt, answer } = sides()
+  board.append(columns[prompt].parentElement, columns[answer].parentElement)
   refreshSelection()
   board.hidden = false
-  status.textContent = `0 / ${pairs}組．日本語を選んでください．`
-  columns.ja.querySelector('button')?.focus()
+  status.textContent = `0 / ${pairs}組．${label(prompt)}を選んでください．`
+  columns[prompt].querySelector('button')?.focus()
 }
 
 function makeRound(entries, selection, configuration) {
@@ -265,6 +283,17 @@ try {
   })
   language.addEventListener('change', updateDifficultyOptions)
   mode.addEventListener('change', updateStartLabel)
+  direction.addEventListener('change', () => {
+    if (board.hidden) return
+    selected = undefined
+    const { prompt, answer } = sides()
+    board.append(columns[prompt].parentElement, columns[answer].parentElement)
+    refreshSelection()
+    status.textContent = matched.size === pairs
+      ? `全${pairs}組クリアしました．「新しい問題を出す」を押してください．`
+      : `${matched.size} / ${pairs}組．${label(prompt)}を選んでください．`
+    columns[prompt].querySelector('button:enabled')?.focus()
+  })
   window.addEventListener('storage', event => {
     if (event.key !== JOURNAL_KEY) return
     journal = newJournal()
