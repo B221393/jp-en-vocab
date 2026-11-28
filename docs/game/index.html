@@ -14,11 +14,19 @@
     <div class="wrap">
       <a class="header-link" href="../">日英語彙帳へ</a>
       <h1>ことばペア</h1>
-      <p>日本語を選び，対応する英語を選んで最大4組を揃えます．</p>
+      <p>日本語と英語を組み合わせて，今日の1語を記録したり，苦手な語を復習したりできます．</p>
     </div>
   </header>
   <main class="wrap game">
     <form id="settings" class="game-settings" aria-label="ゲームの条件">
+      <div>
+        <label for="mode">遊び方</label>
+        <select id="mode" name="mode" disabled>
+          <option value="daily">今日の1語</option>
+          <option value="normal">ペアを揃える</option>
+          <option value="weak">苦手な語を復習</option>
+        </select>
+      </div>
       <div>
         <label for="genre">ジャンル</label>
         <select id="genre" name="genre" disabled></select>
@@ -47,9 +55,25 @@
         <div id="en-cards" class="pair-cards"></div>
       </div>
     </section>
+    <div class="game-log">
+      <section class="panel" aria-labelledby="daily-title">
+        <h2 id="daily-title">今日の1語</h2>
+        <p id="daily-status">今日の記録はありません．</p>
+        <details>
+          <summary>これまでの記録</summary>
+          <ul id="daily-history"></ul>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="weak-title">
+        <h2 id="weak-title">苦手な語</h2>
+        <p id="weak-status">このジャンルの苦手な語はありません．</p>
+        <ul id="weak-history"></ul>
+      </section>
+    </div>
+    <p id="storage-status" role="status" hidden>このブラウザでは履歴を保存できません．</p>
   </main>
   <footer class="wrap">
-    語彙データはJMdictを基にしています．
+    語彙データはJMdictを基にしています．履歴はこのブラウザに保存されます．
     <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/API.md">語彙APIの使い方</a>
     <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/DATA.md">データの出典</a>
   </footer>

@@ -1,7 +1,7 @@
 .game { padding-block: 1.25rem .5rem; }
 .game-settings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   align-items: end;
   gap: .65rem;
 }
@@ -31,6 +31,26 @@
 .pair-card[data-matched] { background: #e8f4ec; color: #28554a; border-color: #78a892; opacity: 1; }
 .pair-card:disabled:not([data-matched]) { opacity: .67; }
 .match-label { display: block; font-size: .77rem; font-weight: 550; }
+.game-log { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-block-start: 1rem; }
+.game-log h2 { font-size: 1rem; }
+.game-log ul { margin-block: .45rem 0; padding-inline-start: 1.25rem; max-block-size: 14rem; overflow: auto; }
+.game-log summary { cursor: pointer; }
+.game-log li { margin-block: .3rem; }
+.pair-card[data-wrong] { border-color: #9b4c28; background-color: #fff3eb; }
+@media (prefers-reduced-motion: no-preference) {
+  .pair-board:not([hidden]) { animation: board-enter 260ms ease-out both; }
+  .pair-card[data-matched] { animation: pair-match 240ms ease-out; }
+}
+@keyframes board-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pair-match {
+  45% { transform: scale(1.025); }
+}
 @media (max-width: 46rem) {
   .game-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 28rem) {
+  .game-log { grid-template-columns: 1fr; }
 }

@@ -8,6 +8,10 @@
 | --- | ---: | --- |
 | 食・料理 | 1,844 | `food` |
 | スポーツ | 2,199 | `sports`，`baseb`，`sumo`，`golf`，`MA` |
+| 音楽 | 845 | `music` |
+| 美術・写真 | 227 | `art`，`photo` |
+| ことば・文法 | 1,017 | `ling`，`gramm` |
+| ゲーム・遊び | 1,021 | `vidg`，`go`，`shogi`，`mahj`，`cards` |
 | IT・通信 | 11,030 | `comp`，`internet`，`telec` |
 | 理工 | 3,413 | `math`，`physics`，`chem`，`elec`，`electr`，`engr` |
 | 医療 | 3,816 | `med`，`anat`，`dent`，`pharm`，`physiol` |

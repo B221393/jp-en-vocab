@@ -18,6 +18,10 @@ GENRES = {
     "law": {"law"},
     "food": {"food"},
     "sports": {"sports", "baseb", "sumo", "golf", "MA"},
+    "music": {"music"},
+    "arts": {"art", "photo"},
+    "language": {"ling", "gramm"},
+    "games": {"vidg", "go", "shogi", "mahj", "cards"},
 }
 
 

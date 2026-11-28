@@ -6,7 +6,8 @@ const target = new URL('api/v1/', docs)
 const readJson = async path => JSON.parse(await readFile(new URL(path, docs), 'utf8'))
 const difficultyIds = ['beginner', 'intermediate', 'advanced', 'unclassified']
 const labels = {
-  general: '総合', food: '食・料理', sports: 'スポーツ', it: 'IT・通信',
+  general: '総合', food: '食・料理', sports: 'スポーツ', music: '音楽',
+  arts: '美術・写真', language: 'ことば・文法', games: 'ゲーム・遊び', it: 'IT・通信',
   science: '理工', medical: '医療', business: 'ビジネス・経済', law: '法律',
 }
 const sources = {

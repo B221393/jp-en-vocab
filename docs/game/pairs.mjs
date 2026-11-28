@@ -13,10 +13,11 @@ function shuffled(items, random) {
   return copy
 }
 
-export function buildRound(entries, { level, language, size = 4, random = Math.random }) {
-  const candidates = shuffled(entries.filter(entry => (
+export function buildRound(entries, { level, language, size = 4, random = Math.random, ordered = false }) {
+  const eligible = entries.filter(entry => (
     level === 'all' || entry.difficulty[language] === level
-  )), random)
+  ))
+  const candidates = ordered ? eligible : shuffled(eligible, random)
   const selected = []
   for (const entry of candidates) {
     const ja = normalize(entry.ja)
