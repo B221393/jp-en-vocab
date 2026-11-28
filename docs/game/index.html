@@ -72,6 +72,19 @@
     </div>
     <p id="storage-status" role="status" hidden>このブラウザでは履歴を保存できません．</p>
   </main>
+  <script>
+    // ローカルでHTMLを直接開くと，module scriptが読めずボタンが無効のまま止まる．
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const status = document.getElementById('status')
+        status.textContent = 'このファイルを直接開くと動きません．公開ページから開いてください．'
+        const link = document.createElement('a')
+        link.href = 'https://b221393.github.io/jp-en-vocab/game/'
+        link.textContent = '公開ページを開く'
+        status.append(' ', link)
+      })
+    }
+  </script>
   <footer class="wrap">
     語彙データはJMdictを基にしています．履歴はこのブラウザに保存されます．
     <a href="https://github.com/B221393/jp-en-vocab/blob/main/docs/API.md">語彙APIの使い方</a>

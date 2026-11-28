@@ -95,7 +95,7 @@ function updateStartLabel() {
 function refreshSelection() {
   for (const [id, pair] of buttons) {
     pair.ja?.setAttribute('aria-pressed', String(id === selected))
-    pair.en.disabled = selected === undefined || matched.has(id)
+    pair.en.disabled = matched.has(id)
     delete pair.en.dataset.wrong
   }
 }
@@ -122,7 +122,12 @@ function chooseJapanese(id) {
 }
 
 function chooseEnglish(id) {
-  if (selected === undefined) return
+  if (selected === undefined) {
+    status.textContent = matched.size === pairs
+      ? '全部そろいました．「新しい問題を出す」を押してください．'
+      : '先に日本語を選んでください．'
+    return
+  }
   attempts++
   const target = targets.get(selected)
   if (selected !== id) {
